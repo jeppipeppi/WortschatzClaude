@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Wortschatz-Notizbuch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --ink:#16232b; --muted:#5b6b73; --line:#d3dcda;
+  --accent:#1f4e79; --accent-ink:#ffffff; --mark:#ffe27a; --ok:#2d7a57;
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"Source Serif 4",Georgia,serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10181d; --surface:#18242b; --ink:#e8eef0; --muted:#97a8b0; --line:#2b3b44;
+    --accent:#7db4e6; --accent-ink:#0c1a24; --mark:#6b5a12; --ok:#6fcf9f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10181d; --surface:#18242b; --ink:#e8eef0; --muted:#97a8b0; --line:#2b3b44;
+  --accent:#7db4e6; --accent-ink:#0c1a24; --mark:#6b5a12; --ok:#6fcf9f; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(2rem,6vw,2.75rem);line-height:1.05;margin:.5rem 0 .25rem;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 1.5rem;max-width:34rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+label{display:block;font-family:var(--head);font-weight:500;font-size:.9rem;margin:.9rem 0 .3rem}
+label:first-of-type{margin-top:0}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .75rem}
+textarea{resize:vertical;min-height:3.2rem}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.big{font-size:1.35rem;font-weight:600}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button{font:inherit;font-family:var(--head);font-weight:500;font-size:.92rem;cursor:pointer;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.45rem .95rem}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:.6rem 1.3rem}
+button.link{border:0;background:none;color:var(--muted);padding:.3rem .5rem}
+button.link:hover{color:var(--ink);text-decoration:underline}
+button.danger-armed{color:#b3261e;font-weight:700}
+.toolbar{margin:2rem 0 1rem;display:grid;gap:.75rem}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{color:var(--muted);font-size:.95rem}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+li.entry{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+li.entry[data-level="1"]{border-left-color:var(--mark)}
+li.entry[data-level="2"]{border-left-color:var(--ok)}
+.term{font-size:1.4rem;font-weight:600;line-height:1.2;margin:0}
+.kind{font-family:var(--head);font-size:.8rem;color:var(--muted);margin-left:.5rem;font-weight:500}
+.meaning{margin:.35rem 0 0}
+.note{margin:.35rem 0 0;color:var(--muted);font-style:italic}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.uses{font-family:var(--head);font-size:.9rem}
+.uses b{background:var(--mark);padding:0 .35rem;border-radius:4px;color:#16232b}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem;border:1px dashed var(--line);border-radius:10px}
+.hl{background:var(--mark);color:inherit;border-radius:3px}
+.backup{margin-top:2.5rem}
+.backup h2{font-family:var(--head);font-size:1.15rem;margin:0 0 .25rem}
+.backup p{margin:.25rem 0 .75rem;color:var(--muted);font-size:.95rem}
+.backup textarea{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;min-height:5rem}
+.backup details{margin-top:.75rem}
+.backup summary{cursor:pointer;font-family:var(--head);font-weight:500;font-size:.92rem}
+@media (prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Wortschatz-Notizbuch</h1>
+  <p class="lead">Schreib auf, was du gehört hast und selbst sagen willst. Zähle mit, wie oft du es wirklich benutzt hast.</p>
+
+  <section class="panel" aria-label="Eintrag hinzufügen">
+    <div class="row" role="group" aria-label="Art des Eintrags" style="margin-bottom:.9rem">
+      <div class="seg">
+        <button type="button" id="k-wort" aria-pressed="true">Wort</button>
+        <button type="button" id="k-rede" aria-pressed="false">Redewendung</button>
+      </div>
+    </div>
+    <label for="term" id="term-label">Wort</label>
+    <input id="term" class="big" autocomplete="off" placeholder="z. B. schnurstracks">
+    <label for="meaning">Bedeutung</label>
+    <textarea id="meaning" rows="2" placeholder="Was heißt das in deinen Worten?"></textarea>
+    <label for="note">Wo gehört? Beispielsatz?</label>
+    <textarea id="note" rows="2" placeholder="z. B. Podcast, Kollegin, Serie …"></textarea>
+    <div class="row" style="margin-top:1rem">
+      <button type="button" class="primary" id="save">Eintrag speichern</button>
+      <button type="button" class="link" id="cancel" hidden>Bearbeiten abbrechen</button>
+      <span id="msg" class="stats" role="status"></span>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Einträge durchsuchen" aria-label="Einträge durchsuchen">
+    <div class="row chips" id="chips" role="group" aria-label="Filter">
+      <button type="button" data-f="alle" aria-pressed="true">Alle</button>
+      <button type="button" data-f="wort" aria-pressed="false">Wörter</button>
+      <button type="button" data-f="rede" aria-pressed="false">Redewendungen</button>
+      <button type="button" data-f="neu" aria-pressed="false">Noch nie benutzt</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <ul id="list"></ul>
+
+  <section class="panel backup" aria-label="Sicherung">
+    <h2>Sichern und übertragen</h2>
+    <p>Exportiere deine Einträge als Datei, um sie zu sichern oder auf ein anderes Gerät zu holen. Beim Import werden Einträge ergänzt, nichts wird überschrieben.</p>
+    <div class="row">
+      <button type="button" id="export">Exportieren</button>
+      <button type="button" id="import-btn">Datei importieren</button>
+      <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
+    </div>
+    <div id="bmsg" class="stats" role="status" style="margin-top:.6rem"></div>
+    <details>
+      <summary>Als Text kopieren oder einfügen</summary>
+      <label for="exch">Export-Text</label>
+      <textarea id="exch" rows="4" spellcheck="false" placeholder="Hier erscheint der Export. Zum Importieren Text einfügen."></textarea>
+      <div class="row" style="margin-top:.6rem">
+        <button type="button" id="copy">Text kopieren</button>
+        <button type="button" id="import-text">Eingefügten Text importieren</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY="wortschatz-eintraege-v1";
+  var items=[], kind="wort", filter="alle", editId=null, armed=null;
+  var $=function(id){return document.getElementById(id)};
+
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(Array.isArray(p))items=p;}}catch(e){items=[];}
+  }
+  function persist(){
+    try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){
+      $("msg").textContent="Speichern im Browser nicht möglich. Einträge gehen beim Schließen verloren.";
+    }
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function mark(text,q){
+    var t=esc(text); if(!q) return t;
+    var re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
+    return t.replace(re,'<mark class="hl">$1</mark>');
+  }
+  function level(n){return n>=3?2:(n>=1?1:0)}
+  function levelText(n){return n>=3?"Sitzt":(n>=1?"Im Aufbau":"Neu")}
+  function fmt(ts){return new Date(ts).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"})}
+
+  function setKind(k){
+    kind=k;
+    $("k-wort").setAttribute("aria-pressed",k==="wort");
+    $("k-rede").setAttribute("aria-pressed",k==="rede");
+    $("term-label").textContent=k==="wort"?"Wort":"Redewendung";
+    $("term").placeholder=k==="wort"?"z. B. schnurstracks":"z. B. etwas auf die lange Bank schieben";
+  }
+
+  function resetForm(){
+    editId=null; $("term").value=""; $("meaning").value=""; $("note").value="";
+    $("save").textContent="Eintrag speichern"; $("cancel").hidden=true; setKind("wort");
+  }
+
+  function save(){
+    var term=$("term").value.trim();
+    if(!term){$("msg").textContent="Trag zuerst ein Wort oder eine Redewendung ein.";$("term").focus();return;}
+    var meaning=$("meaning").value.trim(), note=$("note").value.trim();
+    if(editId){
+      items.forEach(function(it){if(it.id===editId){it.term=term;it.meaning=meaning;it.note=note;it.kind=kind;}});
+      $("msg").textContent="Änderungen gespeichert.";
+    }else{
+      items.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),term:term,meaning:meaning,note:note,kind:kind,uses:0,created:Date.now()});
+      $("msg").textContent="Gespeichert.";
+    }
+    persist(); resetForm(); render(); $("term").focus();
+  }
+
+  function render(){
+    var q=$("q").value.trim(), ql=q.toLowerCase();
+    var shown=items.filter(function(it){
+      if(filter==="wort"&&it.kind!=="wort")return false;
+      if(filter==="rede"&&it.kind!=="rede")return false;
+      if(filter==="neu"&&it.uses>0)return false;
+      if(ql&&(it.term+" "+it.meaning+" "+it.note).toLowerCase().indexOf(ql)<0)return false;
+      return true;
+    });
+    var used=items.filter(function(i){return i.uses>0}).length;
+    $("stats").textContent=items.length
+      ? items.length+" Einträge, davon "+used+" schon selbst benutzt"
+      : "";
+    var ul=$("list"); ul.innerHTML="";
+    if(!shown.length){
+      var e=document.createElement("li");
+      e.className="empty";
+      e.textContent=items.length?"Nichts gefunden. Ändere die Suche oder den Filter.":"Noch keine Einträge. Schreib oben das erste Wort auf, das dir aufgefallen ist.";
+      ul.appendChild(e); return;
+    }
+    shown.forEach(function(it){
+      var li=document.createElement("li");
+      li.className="entry"; li.dataset.level=level(it.uses); li.dataset.id=it.id;
+      li.innerHTML=
+        '<p class="term">'+mark(it.term,q)+'<span class="kind">'+(it.kind==="rede"?"Redewendung":"Wort")+'</span></p>'+
+        (it.meaning?'<p class="meaning">'+mark(it.meaning,q)+'</p>':'')+
+        (it.note?'<p class="note">'+mark(it.note,q)+'</p>':'')+
+        '<div class="foot"><span class="uses"><b>'+it.uses+'×</b> benutzt · '+levelText(it.uses)+' · notiert am '+fmt(it.created)+'</span>'+
+        '<span class="row">'+
+          '<button type="button" data-a="use">Heute benutzt</button>'+
+          '<button type="button" class="link" data-a="undo"'+(it.uses?'':' hidden')+'>−1</button>'+
+          '<button type="button" class="link" data-a="edit">Bearbeiten</button>'+
+          '<button type="button" class="link'+(armed===it.id?' danger-armed':'')+'" data-a="del">'+(armed===it.id?'Wirklich löschen?':'Löschen')+'</button>'+
+        '</span></div>';
+      ul.appendChild(li);
+    });
+  }
+
+  $("list").addEventListener("click",function(ev){
+    var b=ev.target.closest("button[data-a]"); if(!b)return;
+    var li=b.closest("li.entry"), id=li.dataset.id, a=b.dataset.a;
+    var it=items.filter(function(x){return x.id===id})[0]; if(!it)return;
+    if(a!=="del")armed=null;
+    if(a==="use"){it.uses++;persist();render();}
+    else if(a==="undo"){it.uses=Math.max(0,it.uses-1);persist();render();}
+    else if(a==="edit"){
+      editId=id; setKind(it.kind); $("term").value=it.term; $("meaning").value=it.meaning; $("note").value=it.note;
+      $("save").textContent="Änderungen speichern"; $("cancel").hidden=false; $("msg").textContent="";
+      $("term").scrollIntoView({behavior:"smooth",block:"center"}); $("term").focus();
+    }else if(a==="del"){
+      if(armed===id){items=items.filter(function(x){return x.id!==id});armed=null;persist();}
+      else armed=id;
+      render();
+    }
+  });
+
+  $("save").addEventListener("click",save);
+  $("cancel").addEventListener("click",function(){resetForm();$("msg").textContent="";});
+  $("k-wort").addEventListener("click",function(){setKind("wort")});
+  $("k-rede").addEventListener("click",function(){setKind("rede")});
+  $("q").addEventListener("input",render);
+  $("term").addEventListener("keydown",function(e){if(e.key==="Enter")save();});
+  $("chips").addEventListener("click",function(ev){
+    var b=ev.target.closest("button[data-f]"); if(!b)return;
+    filter=b.dataset.f;
+    Array.prototype.forEach.call($("chips").children,function(c){c.setAttribute("aria-pressed",c===b)});
+    render();
+  });
+
+  function exportJson(){
+    return JSON.stringify({app:"wortschatz-notizbuch",version:1,exported:new Date().toISOString(),items:items},null,2);
+  }
+  function bmsg(t){$("bmsg").textContent=t}
+  function exportFile(){
+    if(!items.length){bmsg("Es gibt noch nichts zu exportieren.");return;}
+    var json=exportJson(), name="wortschatz-"+new Date().toISOString().slice(0,10)+".json";
+    $("exch").value=json;
+    function fallback(){
+      try{
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));
+        a.download=name; document.body.appendChild(a); a.click(); a.remove();
+        bmsg("Export gestartet. Falls kein Download erscheint, kopiere den Text unter „Als Text kopieren“.");
+      }catch(e){bmsg("Download nicht möglich. Kopiere den Text unter „Als Text kopieren“.");}
+      $("exch").closest("details").open=true;
+    }
+    if(window.claude&&claude.use){
+      claude.use("downloads").then(function(d){
+        if(!d){fallback();return;}
+        return d.save({filename:name,data:json}).then(function(){bmsg("Export gespeichert: "+items.length+" Einträge.");})
+          .catch(function(e){ if(e&&e.code==="declined")bmsg("Export abgebrochen."); else fallback(); });
+      }).catch(fallback);
+    }else fallback();
+  }
+  function importJson(text){
+    var data;
+    try{data=JSON.parse(text);}catch(e){bmsg("Das ist keine gültige Sicherungsdatei.");return;}
+    var list=Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:null);
+    if(!list){bmsg("In der Datei wurden keine Einträge gefunden.");return;}
+    var seen={}; items.forEach(function(i){seen[i.id]=1; seen["t:"+i.kind+":"+i.term.toLowerCase()]=1;});
+    var added=0, skipped=0;
+    list.forEach(function(r){
+      if(!r||typeof r.term!=="string"||!r.term.trim()){skipped++;return;}
+      var kind2=r.kind==="rede"?"rede":"wort", term=r.term.trim();
+      var id=(typeof r.id==="string"&&r.id)?r.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      if(seen[id]||seen["t:"+kind2+":"+term.toLowerCase()]){skipped++;return;}
+      seen[id]=1; seen["t:"+kind2+":"+term.toLowerCase()]=1;
+      items.push({id:id,term:term,meaning:String(r.meaning||""),note:String(r.note||""),kind:kind2,
+        uses:Math.max(0,parseInt(r.uses,10)||0),created:Number(r.created)||Date.now()});
+      added++;
+    });
+    items.sort(function(a,b){return b.created-a.created});
+    persist(); render();
+    bmsg(added+" Einträge importiert"+(skipped?", "+skipped+" übersprungen (schon vorhanden oder leer).":"."));
+  }
+  $("export").addEventListener("click",exportFile);
+  $("import-btn").addEventListener("click",function(){$("import-file").click()});
+  $("import-file").addEventListener("change",function(){
+    var f=this.files&&this.files[0]; if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){importJson(String(r.result))};
+    r.onerror=function(){bmsg("Die Datei konnte nicht gelesen werden.")};
+    r.readAsText(f); this.value="";
+  });
+  $("import-text").addEventListener("click",function(){
+    var t=$("exch").value.trim(); if(!t){bmsg("Füge zuerst den Export-Text ein.");return;} importJson(t);
+  });
+  $("copy").addEventListener("click",function(){
+    if(!$("exch").value)$("exch").value=exportJson();
+    $("exch").select();
+    var ok=false; try{ok=document.execCommand("copy");}catch(e){}
+    bmsg(ok?"Text kopiert.":"Text ist markiert. Kopiere ihn mit Strg+C oder über das Menü.");
+  });
+
+  if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+  load(); render();
+})();
+</script>
+</body>
+</html>
